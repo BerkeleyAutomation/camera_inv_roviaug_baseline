@@ -1,0 +1,55 @@
+device: cpu
+
+source_robot: "franka"
+target_robot: "ur5"
+
+dataset: franka_tiger
+
+data_dir: data/smoke
+
+target_dir: data/smoke/franka_tiger_view_aug_smoke
+
+max_episodes_in_memory: 1
+n_workers: 1
+
+robot_mask:
+  sam_checkpoint_path: "weights/mask/sam_vit_h_4b8939.pth"
+  sam_package_path: deps/SAMed_h/SAMed_h
+  sam_lora_checkpoint_path: "weights/mask/${source_robot}.pth"
+  batch_size: 256
+  image_input_key: exterior_image_1_left
+  mask_output_key: masks
+  masked_images_output_key: masked_imgs
+
+robot_to_robot:
+  controlnet_module_path: deps/r2r/examples/controlnet
+  controlnet_checkpoint_folder_path: "weights/r2r/${source_robot}_to_${target_robot}"
+  target_robot: ${target_robot}
+  batch_size: 200
+  masked_images_input_key: masked_imgs
+  image_output_key: robot_aug_imgs
+
+video_inpaint:
+  video_inpaint_checkpoint_path: weights/video-inpaint/E2FGVI-HQ-CVPR22.pth
+  video_inpaint_module_path: deps/video-inpaint
+  batch_size: 400
+  image_input_key: image
+  mask_input_key: masks
+  image_output_key: inpainted_background
+
+aug_merge:
+  robot_aug_imgs_input_key: robot_aug_imgs
+  inpainted_background_input_key: inpainted_background
+  merged_output_key: merged_robot_aug
+
+view_augmentation:
+  sample_img_path: docs/splash_fig.png
+  zeronvs_checkpoint_path: weights/zeronvs/zeronvs.ckpt
+  zeronvs_config_path: deps/ZeroNVS/zeronvs_config.yaml
+  zeronvs_module_path: deps/ZeroNVS
+  batch_size: 1
+  image_input_key: exterior_image_1_left
+  image_output_key: rovi_aug_imgs
+  sampler:
+    trajectory_consistent_sampling: False
+    extrinsics_setting: "lower"

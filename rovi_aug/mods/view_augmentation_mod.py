@@ -68,8 +68,8 @@ class ViewAugmentationMod(BaseMod):
 
         # Hack to import ZeroNVS, since packaging doesn't seem to work
         sys.path.append(os.path.expanduser(cfg.view_augmentation.zeronvs_module_path))
-        # import threestudio.utils.misc as misc
-        # misc.EXT_DEVICE = device
+        import threestudio.utils.misc as misc
+        misc.EXT_DEVICE = ViewAugmentationMod.device
 
         from threestudio.models.guidance import zero123_guidance
         from ldm.models.diffusion import options

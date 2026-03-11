@@ -1,0 +1,19 @@
+device: cuda:0
+
+view_augmentation:
+  sample_img_path: docs/splash_fig.png           # any valid image (required by ZeroNVS init)
+  zeronvs_checkpoint_path: weights/zeronvs/zeronvs.ckpt
+  zeronvs_config_path: deps/ZeroNVS/zeronvs_config.yaml
+  zeronvs_module_path: deps/ZeroNVS
+  batch_size: 80                                  # frames per GPU batch
+  camera_fov_deg: 45.0                            # match robosuite agentview FOV
+  sampler:
+    trajectory_consistent_sampling: true           # same novel view within each episode
+    extrinsics_setting: "lower"                    # ±0.1 translation, ±0.05 rad rotation
+
+# Input/output dataset paths
+input_dataset: /home/yashc/ttt-vla/data/sim/panda_stack_lerobot
+output_dataset: data/sim/panda_stack_augmented_lerobot
+
+# How many augmented copies per original episode
+num_augmentations: 1

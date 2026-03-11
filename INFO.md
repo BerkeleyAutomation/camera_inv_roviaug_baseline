@@ -34,5 +34,31 @@
 
   1. Download the ZeroNVS checkpoint to weights/zeronvs/zeronvs.ckpt
      before running view_augmentation.
-  2. When you’re back, run a small end-to-end smoke job on a tiny dataset
-     split with --mods view_augmentation.
+  2. Run the block stack view augmentation pipeline (see below).
+
+  Block Stack View Augmentation Pipeline:
+
+  - scripts/augment_block_stack.py: standalone script that augments a
+    LeRobot v2.1 block stacking dataset with ZeroNVS novel viewpoints.
+    Bypasses the TFDS pipeline and calls ViewAugmentation directly.
+  - pipeline_conf_block_stack.yaml: config for the script (paths,
+    batch size, sampling params).
+  - Input dataset: /home/yashc/ttt-vla/data/sim/panda_stack_lerobot
+    (400 episodes, 79365 frames, 480x480 images).
+  - Output dataset: data/sim/panda_stack_augmented_lerobot/
+
+  Usage:
+
+    conda activate roviaug
+
+    # Smoke test (5 episodes -> 10 output episodes):
+    python scripts/augment_block_stack.py --conf pipeline_conf_block_stack.yaml \
+        --num-episodes 5 --save-comparisons 5
+
+    # Full run (400 episodes -> 800 output episodes):
+    python scripts/augment_block_stack.py --conf pipeline_conf_block_stack.yaml
+
+  CLI flags:
+    --num-episodes N       Process only first N episodes (smoke testing)
+    --num-augmentations N  Override augmented copies per episode (default: 1)
+    --save-comparisons N   Save N side-by-side original vs augmented PNGs
